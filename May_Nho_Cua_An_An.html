@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mây nhỏ của An An - App Tích Điểm Mùa Hè</title>
+    <style>
+        /* Base Reset & Variables */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-color: #FFF0F5; /* LavenderBlush */
+            --primary-pink: #FFB6C1; /* LightPink */
+            --dark-pink: #FF69B4; /* HotPink */
+            --accent-purple: #D8BFD8; /* Thistle */
+            --text-dark: #4A4A4A;
+            --white: #FFFFFF;
+            --success-green: #98FB98;
+            --warning-orange: #FFD700;
+            --danger-red: #FFA07A;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        /* Mobile Wrapper Container */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--white);
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 4px solid rgba(255, 182, 193, 0.4);
+        }
+
+        /* Cute App Decorative Elements */
+        .cloud-decor {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        /* Role Switcher Tab bar */
+        .role-nav {
+            display: flex;
+            background: #FFE4E1;
+            padding: 5px;
+            justify-content: space-around;
+            border-bottom: 2px dashed var(--primary-pink);
+        }
+
+        .role-btn {
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #AA6677;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .role-btn.active {
+            background: var(--dark-pink);
+            color: var(--white);
+            box-shadow: 0 4px 8px rgba(255, 105, 180, 0.3);
+        }
+
+        /* Main Header Section */
+        header {
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFE4E1 100%);
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom: 3px rounded var(--primary-pink);
+            position: relative;
+        }
+
+        .app-title {
+            font-size: 24px;
+            color: #D147A3;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .app-slogan {
+            font-size: 14px;
+            color: #E60073;
+            font-style: italic;
+            font-weight: 600;
+            background: rgba(255,255,255,0.7);
+            padding: 6px 12px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 5px;
+            border: 1px dashed var(--dark-pink);
+        }
+
+        /* Dashboard Progress Stats */
+        .stats-card {
+            background: linear-gradient(to right, #FFFBFB, #FFF5F7);
+            margin: 15px;
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px solid #FFD1DC;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: bold;
+            color: #884466;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar-container {
+            background-color: #F0F0F0;
+            border-radius: 10px;
+            height: 16px;
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 12px;
+            border: 1px solid #DDD;
+        }
+
+        .progress-bar {
+            background: linear-gradient(to right, var(--primary-pink), var(--dark-pink));
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        /* Views Layout */
+        .view-panel {
+            display: none;
+            padding: 15px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 65vh;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        /* Headings inside Panels */
+        h2 {
+            font-size: 18px;
+            color: #B03060;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border-left: 4px solid var(--dark-pink);
+            padding-left: 8px;
+        }
+
+        /* Motivation Text Area */
+        .motivation-box {
+            background: #FFF5EE;
+            border-left: 4px solid #FFA07A;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #CD5C5C;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        /* Task Card Lists */
+        .task-list {
+            margin-bottom: 20px;
+        }
+
+        .task-group-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #777;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .task-card {
+            background: #FAFAFA;
+            border: 1px solid #EEDC82;
+            border-radius: 15px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .task-card.cung {
+            border-left: 5px solid #FF69B4;
+        }
+
+        .task-card.tang-diem {
+            border-left: 5px solid #BA55D3;
+        }
+
+        .task-info {
+            flex-grow: 1;
+            padding-right: 10px;
+        }
+
+        .task-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .task-points {
+            font-size: 12px;
+            color: #C71585;
+            font-weight: bold;
+            background: #FFE4E1;
+            padding: 2px 6px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 3px;
+        }
+
+        .task-status-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .status-choboduyet { background: #FFE4B5; color: #D2691E; }
+        .status-dongy { background: #DFFFDF; color: #006400; }
+        .status-sua { background: #FFD2D2; color: #8B0000; }
+        .status-khongtinh { background: #E0E0E0; color: #666; }
+
+        /* General Buttons */
+        .btn {
+            border: none;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-done {
+            background-color: var(--primary-pink);
+            color: #FFF;
+        }
+        .btn-done:hover { background-color: var(--dark-pink); }
+        .btn-done.completed {
+            background-color: #CCC;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--dark-pink);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            border-radius: 15px;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.2);
+            justify-content: center;
+        }
+
+        /* Parent Audit Styles */
+        .audit-actions {
+            display: flex;
+            gap: 4px;
+        }
+        .btn-audit {
+            padding: 5px 8px;
+            font-size: 11px;
+            border-radius: 6px;
+            color: #000;
+            font-weight: 600;
+            border: 1px solid #DDD;
+        }
+        .btn-approve { background-color: #98FB98; }
+        .btn-fix { background-color: #FFD700; }
+        .btn-reject { background-color: #FFA07A; }
+
+        .active-audit-btn {
+            outline: 2px solid #000;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .comment-box {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #CCC;
+            margin-top: 10px;
+            font-size: 13px;
+            resize: none;
+        }
+
+        /* Journey Milestones Map */
+        .milestone-item {
+            background: #FFF9FA;
+            border: 1px dashed var(--primary-pink);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .milestone-item.reached {
+            background: #FFF0F5;
+            border: 1px solid var(--dark-pink);
+        }
+        .milestone-badge {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-pink);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .milestone-item.reached .milestone-badge {
+            background: var(--dark-pink);
+            animation: pulse 2s infinite;
+        }
+        .milestone-info {
+            font-size: 13px;
+        }
+        .milestone-title {
+            font-weight: bold;
+            color: #C71585;
+        }
+
+        /* History view styles */
+        .history-card {
+            background: #FDFDFD;
+            border: 1px solid #E0E0E0;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: bold;
+            border-bottom: 1px solid #EEE;
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+        }
+
+        /* Mother Configuration Inputs */
+        .config-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #FAFAFA;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        .input-score {
+            width: 50px;
+            padding: 4px;
+            text-align: center;
+            border-radius: 5px;
+            border: 1px solid #CCC;
+        }
+
+        .btn-danger {
+            background-color: #FF6347;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 20px;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        /* Rules callout box */
+        .rules-card {
+            background: #FFF5EE;
+            border: 1px solid #FFD39B;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+        .rules-card ul {
+            padding-left: 15px;
+            margin-top: 5px;
+        }
+
+        /* Date Sub-text Header */
+        .date-display {
+            font-size: 14px;
+            font-weight: bold;
+            color: #708090;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Decoration Clouds -->
+        <div class="cloud-decor" style="top: 60px; left: 15px;">☁️</div>
+        <div class="cloud-decor" style="top: 80px; right: 20px;">🌸</div>
+        <div class="cloud-decor" style="bottom: 40px; left: 20px;">⭐</div>
+
+        <!-- Role switching navbar -->
+        <div class="role-nav">
+            <button class="role-btn active" onclick="switchRole('an')">👧 AN</button>
+            <button class="role-btn" onclick="switchRole('bo')">👨 BỐ DUYỆT</button>
+            <button class="role-btn" onclick="switchRole('me')">👩 MẸ CÀI ĐẶT</button>
+        </div>
+
+        <!-- Sticky Header Context -->
+        <header>
+            <div class="app-title">☁️ Mây nhỏ của An An</div>
+            <div class="app-slogan">“Mai An tỷ phú, xinh đẹp, khí chất.”</div>
+            <div class="date-display" id="today-date-str">Ngày 01/06/2026</div>
+        </header>
+
+        <!-- Progress Overview Widget (Always visible for easy check) -->
+        <div class="stats-card">
+            <div class="progress-text">
+                <span>📅 Tiến độ ngày hè:</span>
+                <span id="day-progress-text">Ngày 1 / 76 ngày</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="day-progress-bar"></div>
+            </div>
+
+            <div class="progress-text">
+                <span>🏆 Hành trình đổi quà:</span>
+                <span id="score-progress-text">0 / 1000 điểm</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="score-progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- 1. AN VIEW PANEL -->
+        <div id="panel-an" class="view-panel active">
+            <h2>🌤️ Hôm nay của An</h2>
+            
+            <!-- Smart Dynamic Motivator box -->
+            <div id="motivation-box" class="motivation-box">
+                Đầu mùa hè rồi! Hãy bắt đầu tích lũy những đám mây điểm số đầu tiên nhé Mai An yêu quý!
+            </div>
+
+            <div class="task-group-title">📌 Việc Cứng (Làm xong mới cộng điểm phụ)</div>
+            <div id="list-an-cung" class="task-list"></div>
+
+            <div class="task-group-title">🚀 Việc Tăng Điểm (Tự giác làm thêm)</div>
+            <div id="list-an-tang" class="task-list"></div>
+
+            <button class="btn btn-primary" onclick="submitToDad()">🚀 GỬI BỐ DUYỆT CUỐI NGÀY</button>
+            
+            <hr style="margin:20px 0; border:none; border-top:1px dashed #FFB6C1;">
+            
+            <h2>🗺️ Bản đồ hành trình 1000 điểm</h2>
+            <div id="milestones-container"></div>
+        </div>
+
+        <!-- 2. BO VIEW PANEL -->
+        <div id="panel-bo" class="view-panel">
+            <h2>👨 Góc Phê Duyệt Của Bố</h2>
+            <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Bố hãy kiểm tra kỹ kết quả trước khi duyệt điểm để giúp An rèn tính trung thực và chỉn chu nhé.</p>
+            
+            <div id="list-bo-audit" class="task-list">
+                <p style="text-align:center; color:#999; padding:20px;">Hôm nay An chưa tick chọn việc nào hoặc chưa gửi duyệt.</p>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <label style="font-size:13px; font-weight:bold; color:#8B3A62;">✍️ Điều bố ghi nhận ở An hôm nay:</label>
+                <textarea id="dad-comment" class="comment-box" rows="3" placeholder="Ví dụ: Hôm nay con rất tự giác học toán và dậy đúng giờ. Bố tự hào về con!"></textarea>
+            </div>
+
+            <button class="btn btn-primary" style="background-color: #4CAF50;" onclick="dadApproveDay()">✅ DUYỆT ĐIỂM HÔM NAY</button>
+            
+            <hr style="margin:20px 0; border:none; border-top:1px dashed #FFB6C1;">
+            <h2>📋 Lịch sử tích lũy</h2>
+            <div id="history-container"></div>
+        </div>
+
+        <!-- 3. ME VIEW PANEL -->
+        <div id="panel-me" class="view-panel">
+            <h2>👩 Quản Lý Của Mẹ</h2>
+            <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Mẹ có thể điều chỉnh thang điểm phù hợp cho từng việc ở đây.</p>
+            
+            <div class="task-group-title">Sửa điểm Việc Cứng</div>
+            <div id="list-me-cung"></div>
+
+            <div class="task-group-title" style="margin-top:15px;">Sửa điểm Việc Tăng Điểm</div>
+            <div id="list-me-tang"></div>
+
+            <div class="rules-card">
+                <strong>🛡️ Luật Chống Lách Điểm:</strong>
+                <ul>
+                    <li>Không đổi việc khó bằng nhiều việc dễ.</li>
+                    <li>Việc cứng chưa xong hoàn toàn thì điểm việc tăng điểm sẽ không được tính vào tổng điểm cuối ngày.</li>
+                    <li>Làm ẩu, làm cho có thì Bố có toàn quyền chọn "Cần sửa" hoặc "Không tính điểm".</li>
+                    <li>1000 điểm để sở hữu máy nhưng vẫn sử dụng theo khung giờ thỏa thuận rõ ràng.</li>
+                </ul>
+            </div>
+
+            <button class="btn btn-danger" onclick="resetAllData()">⚠️ KHỞI ĐỘNG LẠI TẤT CẢ DỮ LIỆU (RESET)</button>
+        </div>
+
+    </div>
+
+    <!-- Application Script Engine -->
+    <script>
+        // System Mock Date Injection for testing fixed anchor range: 01/06/2026 to 15/08/2026
+        // If current local date sits within the summer range, it uses current date, else defaults to June 1st, 2026.
+        const START_DATE = new Date('2026-06-01');
+        const END_DATE = new Date('2026-08-15');
+        
+        function getAppDate() {
+            let today = new Date();
+            // If actual system clock is outside bounds, snap to safe zone for demonstration
+            if (today < START_DATE || today > END_DATE) {
+                return new Date('2026-06-01');
+            }
+            return today;
+        }
+
+        // Standard Task Master Lists Templates
+        const defaultTasks = [
+            // Việc cứng
+            { id: 'c1', name: 'Dậy đúng giờ', points: 2, type: 'cung' },
+            { id: 'c2', name: 'Vận động ít nhất 30 phút', points: 2, type: 'cung' },
+            { id: 'c3', name: 'Học Toán online buổi sáng', points: 3, type: 'cung' },
+            { id: 'c4', name: 'Ăn ở đâu biết phụ ở đó', points: 2, type: 'cung' },
+            { id: 'c5', name: 'Phụ chuẩn bị bữa ăn', points: 2, type: 'cung' },
+            { id: 'c6', name: 'Đọc truyện và review', points: 2, type: 'cung' },
+            { id: 'c7', name: 'Chép/tô kinh buổi tối', points: 2, type: 'cung' },
+            { id: 'c8', name: 'Tổng kết ngày', points: 1, type: 'cung' },
+            { id: 'c9', name: 'Ngủ đúng giờ', points: 2, type: 'cung' },
+            // Việc tăng điểm
+            { id: 't1', name: 'Tô thêm 1 trang kinh', points: 2, type: 'tang' },
+            { id: 't2', name: 'Đọc thêm 20–30 phút', points: 2, type: 'tang' },
+            { id: 't3', name: 'Review truyện có cảm nhận riêng', points: 3, type: 'tang' },
+            { id: 't4', name: 'Học thêm 1 tiết Văn', points: 3, type: 'tang' },
+            { id: 't5', name: 'Học thêm 1 tiết Tiếng Anh', points: 3, type: 'tang' },
+            { id: 't6', name: 'Phụ thêm một việc nhà rõ ràng', points: 2, type: 'tang' },
+            { id: 't7', name: 'Tự dọn bàn học/góc cá nhân', points: 1, type: 'tang' },
+            { id: 't8', name: 'Tự chuẩn bị đồ ngày mai', points: 1, type: 'tang' },
+            { id: 't9', name: 'Chủ động tắt thiết bị đúng giờ', points: 2, type: 'tang' },
+            { id: 't10', name: 'Một hành động tử tế trong ngày', points: 2, type: 'tang' }
+        ];
+
+        const milestones = [
+            { score: 100, text: 'An được dùng điện thoại 1 ngày theo giờ của bố.' },
+            { score: 300, text: 'An được chọn ốp/phụ kiện nhỏ.' },
+            { score: 500, text: 'An được cùng bố mẹ bàn về mẫu điện thoại phù hợp.' },
+            { score: 700, text: 'An được lên kế hoạch sử dụng điện thoại riêng.' },
+            { score: 1000, text: 'Điện thoại thuộc về An, dùng theo thỏa thuận với bố.' }
+        ];
+
+        // Global State Loaded from localStorage or Defaulted
+        let state = {
+            totalScore: 0,
+            tasksConfig: [...defaultTasks],
+            todayActions: {}, // Format: { taskId: { status: 'none'|'choboduyet'|'dongy'|'sua'|'khongtinh' } }
+            history: [], // Elements: { date: 'yyyy-mm-dd', rawScore: 0, approvedScore: 0, comment: '...', approved: true, allCungDone: true }
+            lastApprovedScore: 0
+        };
+
+        // Load Function
+        function loadState() {
+            const saved = localStorage.getItem('may_nho_an_an_state');
+            if (saved) {
+                try {
+                    state = JSON.parse(saved);
+                } catch(e) {
+                    console.error("Lỗi parse data, khởi tạo lại", e);
+                }
+            }
+            // Sync fallback values if data structure upgrades
+            if (!state.tasksConfig || state.tasksConfig.length === 0) state.tasksConfig = [...defaultTasks];
+            if (!state.todayActions) state.todayActions = {};
+            if (!state.history) state.history = [];
+        }
+
+        // Save Function
+        function saveState() {
+            localStorage.setItem('may_nho_an_an_state', JSON.stringify(state));
+            updateSharedUIElements();
+        }
+
+        // Format date string beautifully
+        function formatDateStr(date) {
+            return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        // Switch Tab UI Panels
+        function switchRole(role) {
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`panel-${role}`).classList.add('active');
+
+            // View refresh triggers
+            if (role === 'an') renderAnView();
+            if (role === 'bo') renderBoView();
+            if (role === 'me') renderMeView();
+        }
+
+        // Update Shared Header Progress bars
+        function updateSharedUIElements() {
+            const today = getAppDate();
+            document.getElementById('today-date-str').innerText = "Ngày " + formatDateStr(today);
+
+            // Compute calendar days path
+            const totalDays = Math.ceil((END_DATE - START_DATE) / (1000 * 60 * 60 * 24)) + 1;
+            const currentDayNum = Math.ceil((today - START_DATE) / (1000 * 60 * 60 * 24)) + 1;
+            
+            document.getElementById('day-progress-text').innerText = `Ngày ${currentDayNum} / ${totalDays} ngày`;
+            const dayPercent = Math.min(100, (currentDayNum / totalDays) * 100);
+            document.getElementById('day-progress-bar').style.width = dayPercent + '%';
+
+            // Score milestones
+            document.getElementById('score-progress-text').innerText = `${state.totalScore} / 1000 điểm`;
+            const scorePercent = Math.min(100, (state.totalScore / 1000) * 100);
+            document.getElementById('score-progress-bar').style.width = scorePercent + '%';
+        }
+
+        // 1. RENDER AN WORKSPACE
+        function renderAnView() {
+            const listCung = document.getElementById('list-an-cung');
+            const listTang = document.getElementById('list-an-tang');
+            listCung.innerHTML = '';
+            listTang.innerHTML = '';
+
+            let completedCungCount = 0;
+            let totalCungCount = 0;
+            let hasTangActive = false;
+
+            state.tasksConfig.forEach(task => {
+                const action = state.todayActions[task.id] || { status: 'none' };
+                
+                if (task.type === 'cung') totalCungCount++;
+                if (action.status !== 'none' && task.type === 'cung') completedCungCount++;
+                if (action.status !== 'none' && task.type === 'tang') hasTangActive = true;
+
+                const card = document.createElement('div');
+                card.className = `task-card ${task.type === 'cung' ? 'cung' : 'tang-diem'}`;
+                
+                let actionBtnHTML = '';
+                if (action.status === 'none') {
+                    actionBtnHTML = `<button class="btn btn-done" onclick="anMarkDone('${task.id}')">☁️ Con đã làm xong</button>`;
+                } else {
+                    let statusLabel = 'Chờ bố duyệt';
+                    if (action.status === 'dongy') statusLabel = 'Bố đồng ý! 🎉';
+                    if (action.status === 'sua') statusLabel = 'Cần sửa lại 🛠️';
+                    if (action.status === 'khongtinh') statusLabel = 'Không tính điểm ❌';
+
+                    actionBtnHTML = `<span class="task-status-tag status-${action.status}">${statusLabel}</span>`;
+                }
+
+                card.innerHTML = `
+                    <div class="task-info">
+                        <div class="task-name">${task.name}</div>
+                        <div class="task-points">+${task.points} điểm</div>
+                    </div>
+                    <div>${actionBtnHTML}</div>
+                `;
+
+                if (task.type === 'cung') {
+                    listCung.appendChild(card);
+                } else {
+                    listTang.appendChild(card);
+                }
+            });
+
+            // Handle Smart Context Clues Messages
+            const motivBox = document.getElementById('motivation-box');
+            let txt = "";
+
+            // Evaluate past trend
+            let yesterdayPerformanceHigher = false;
+            if (state.history.length > 0) {
+                const lastDay = state.history[state.history.length - 1];
+                if (state.totalScore > state.lastApprovedScore) {
+                    yesterdayPerformanceHigher = true;
+                }
+            }
+
+            if (completedCungCount === totalCungCount && totalCungCount > 0) {
+                txt = "🌸 An đang giữ nhịp rất đẹp. Việc cứng hoàn thành xuất sắc!";
+                if (hasTangActive) txt += " <br>🚀 An đang chủ động hơn rồi đó, làm thêm việc tăng điểm thật tốt nào!";
+            } else if (hasTangActive && completedCungCount < totalCungCount) {
+                txt = "⚠️ An ơi nhớ hoàn thành hết các 'Việc cứng' nhé, nếu việc cứng chưa xong thì việc tăng điểm sẽ chưa được cộng đâu con.";
+            } else {
+                txt = "✨ Chúc Mai An tỷ phú một ngày tràn đầy năng lượng và khí chất!";
+            }
+            motivBox.innerHTML = txt;
+
+            // Render milestones map progress
+            const milesCont = document.getElementById('milestones-container');
+            milesCont.innerHTML = '';
+            milestones.forEach(m => {
+                const isReached = state.totalScore >= m.score;
+                const mDiv = document.createElement('div');
+                mDiv.className = `milestone-item ${isReached ? 'reached' : ''}`;
+                mDiv.innerHTML = `
+                    <div class="milestone-badge">${m.score} Đ</div>
+                    <div class="milestone-info">
+                        <div class="milestone-title">${isReached ? '✅ ĐÃ ĐẠT ĐƯỢC' : '🔒 Mốc mục tiêu'}</div>
+                        <div>${m.text}</div>
+                    </div>
+                `;
+                milesCont.appendChild(mDiv);
+            });
+        }
+
+        function anMarkDone(taskId) {
+            if (!state.todayActions[taskId]) state.todayActions[taskId] = {};
+            state.todayActions[taskId].status = 'choboduyet';
+            saveState();
+            renderAnView();
+        }
+
+        function submitToDad() {
+            let totalProposed = 0;
+            let count = 0;
+            state.tasksConfig.forEach(t => {
+                const act = state.todayActions[t.id];
+                if (act && act.status === 'choboduyet') {
+                    totalProposed += parseInt(t.points);
+                    count++;
+                }
+            });
+
+            alert(`🎉 Đã gửi danh sách gửi Bố duyệt thành công!
+Tổng điểm đề xuất hôm nay của con là: +${totalProposed} điểm cho ${count} việc.`);
+            switchRole('bo');
+        }
+
+        // 2. RENDER BO AUDIT WORKSPACE
+        function renderBoView() {
+            const container = document.getElementById('list-bo-audit');
+            container.innerHTML = '';
+
+            let hasData = false;
+
+            state.tasksConfig.forEach(task => {
+                const action = state.todayActions[task.id];
+                if (!action || action.status === 'none') return; // Only look at touched actions
+
+                hasData = true;
+                const card = document.createElement('div');
+                card.className = `task-card ${task.type === 'cung' ? 'cung' : 'tang-diem'}`;
+
+                card.innerHTML = `
+                    <div class="task-info">
+                        <div class="task-name"><strong>[${task.type === 'cung'?'Việc Cứng':'Tăng Điểm'}]</strong> ${task.name}</div>
+                        <div class="task-points">+${task.points} điểm</div>
+                    </div>
+                    <div class="audit-actions">
+                        <button class="btn-audit btn-approve ${action.status==='dongy'?'active-audit-btn':''}" onclick="boJudgeTask('${task.id}', 'dongy')">Đồng ý</button>
+                        <button class="btn-audit btn-fix ${action.status==='sua'?'active-audit-btn':''}" onclick="boJudgeTask('${task.id}', 'sua')">Sửa</button>
+                        <button class="btn-audit btn-reject ${action.status==='khongtinh'?'active-audit-btn':''}" onclick="boJudgeTask('${task.id}', 'khongtinh')">Hủy</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            if (!hasData) {
+                container.innerHTML = `<p style="text-align:center; color:#999; padding:20px;">An chưa gửi đề xuất duyệt việc nào cho hôm nay.</p>`;
+            }
+
+            // Draw history
+            renderHistoryLog();
+        }
+
+        function boJudgeTask(taskId, verdict) {
+            if (state.todayActions[taskId]) {
+                state.todayActions[taskId].status = verdict;
+                saveState();
+                renderBoView();
+            }
+        }
+
+        function dadApproveDay() {
+            let approvedSum = 0;
+            let proposedSum = 0;
+            let allCungFinished = true;
+
+            // Check rules logic
+            state.tasksConfig.forEach(task => {
+                const act = state.todayActions[task.id] || { status: 'none' };
+                
+                if (act.status !== 'none') {
+                    proposedSum += parseInt(task.points);
+                }
+
+                if (task.type === 'cung' && act.status !== 'dongy') {
+                    allCungFinished = false; 
+                }
+
+                if (act.status === 'dongy') {
+                    // Rule check: Check if it can count bonus points
+                    if (task.type === 'tang') {
+                        // Will be evaluated after loop or conditional
+                    }
+                    approvedSum += parseInt(task.points);
+                }
+            });
+
+            // Apply Anti-Cheating rule: "Việc cứng chưa xong thì việc tăng điểm không được tính"
+            let finalDayScore = 0;
+            state.tasksConfig.forEach(task => {
+                const act = state.todayActions[task.id] || { status: 'none' };
+                if (act.status === 'dongy') {
+                    if (task.type === 'tang' && !allCungFinished) {
+                        // Zero out because hard tasks are incomplete
+                    } else {
+                        finalDayScore += parseInt(task.points);
+                    }
+                }
+            });
+
+            if (!allCungFinished) {
+                alert("⚠️ Luật chống lách điểm nhắc nhở: Do An chưa hoàn thành trọn vẹn toàn bộ các Việc Cứng, nên điểm từ các Việc Tăng Điểm hôm nay sẽ không được cộng vào tổng.");
+            }
+
+            const commentText = document.getElementById('dad-comment').value || "Bố đã duyệt điểm hôm nay cho An!";
+            const todayStr = formatDateStr(getAppDate());
+
+            // Append into state history ledger
+            state.history.push({
+                date: todayStr,
+                proposed: proposedSum,
+                approved: finalDayScore,
+                comment: commentText,
+                allCungDone: allCungFinished
+            });
+
+            // Add onto total wallet
+            state.lastApprovedScore = state.totalScore;
+            state.totalScore += finalDayScore;
+
+            // Clear active today actions table for new cycle
+            state.todayActions = {};
+            document.getElementById('dad-comment').value = '';
+
+            saveState();
+            renderBoView();
+            alert(`🎉 Bố đã hoàn tất chốt điểm ngày hôm nay! Đã cộng +${finalDayScore} điểm vào quỹ mây nhỏ của An An.`);
+        }
+
+        function renderHistoryLog() {
+            const histCont = document.getElementById('history-container');
+            histCont.innerHTML = '';
+
+            if (state.history.length === 0) {
+                histCont.innerHTML = `<p style="text-align:center; color:#999; font-size:12px;">Chưa có lịch sử chốt điểm ngày nào.</p>`;
+                return;
+            }
+
+            // Show reversed order history
+            [...state.history].reverse().forEach(h => {
+                const hCard = document.createElement('div');
+                hCard.className = 'history-card';
+                hCard.innerHTML = `
+                    <div class="history-header">
+                        <span>📅 Ngày: ${h.date}</span>
+                        <span style="color:#228B22;">+${h.approved} Điểm</span>
+                    </div>
+                    <div style="font-size:12px; margin-bottom:4px; color:#555;">
+                        Điểm An đề xuất: <strong>${h.proposed}</strong> | Trạng thái việc cứng: <strong>${h.allCungDone?'Đạt trọn vẹn 🌟':'Chưa trọn vẹn 🛠️'}</strong>
+                    </div>
+                    <div style="font-size:12px; font-style:italic; color:#884466; background:#FFF5F5; padding:5px; border-radius:6px; margin-top:5px;">
+                        💝 <strong>Bố nhắn:</strong> ${h.comment}
+                    </div>
+                `;
+                histCont.appendChild(hCard);
+            });
+        }
+
+        // 3. RENDER ME CONFIGURATION WORKSPACE
+        function renderMeView() {
+            const meCung = document.getElementById('list-me-cung');
+            const meTang = document.getElementById('list-me-tang');
+            meCung.innerHTML = '';
+            meTang.innerHTML = '';
+
+            state.tasksConfig.forEach((task, index) => {
+                const row = document.createElement('div');
+                row.className = 'config-row';
+                row.innerHTML = `
+                    <span>${task.name}</span>
+                    <div>
+                        <input type="number" class="input-score" value="${task.points}" min="0" onchange="updateTaskPoint(${index}, this.value)">
+                        <span style="font-size:11px; font-weight:bold; color:#888;">điểm</span>
+                    </div>
+                `;
+
+                if (task.type === 'cung') {
+                    meCung.appendChild(row);
+                } else {
+                    meTang.appendChild(row);
+                }
+            });
+        }
+
+        function updateTaskPoint(index, val) {
+            state.tasksConfig[index].points = parseInt(val) || 0;
+            saveState();
+        }
+
+        function resetAllData() {
+            if (confirm("⚠️ Chị có chắc chắn muốn xóa hết điểm số và thiết lập để bắt đầu lại từ đầu không? Hành động này không thể hoàn tác.")) {
+                state = {
+                    totalScore: 0,
+                    tasksConfig: [...defaultTasks],
+                    todayActions: {},
+                    history: [],
+                    lastApprovedScore: 0
+                };
+                saveState();
+                renderAnView();
+                alert("Đã làm sạch toàn bộ dữ liệu ứng dụng về trạng thái ban đầu!");
+                switchRole('an');
+            }
+        }
+
+        // Initial Boot Loader
+        window.onload = function() {
+            loadState();
+            updateSharedUIElements();
+            renderAnView();
+        };
+    </script>
+</body>
+</html>
